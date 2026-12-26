@@ -1,0 +1,13 @@
+# 忽略本地原始文献、中间产物和最终导出的演示文稿，避免误上传
+inbox_pdfs/*.pdf
+inbox_pdfs/*.PDF
+work/
+output_decks/*.pptx
+output_decks/previews/
+
+# 系统与编辑器文件
+.DS_Store
+*.swp
+__pycache__/
+*.pyc
+.env
