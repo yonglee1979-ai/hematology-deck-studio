@@ -1,24 +1,31 @@
 ---
 name: 03-visual-and-build
-description: v4.0 全页立体视觉工程引擎：复用 scripts/v4_visual_engine.py 与 v4_pptx_core.py，实现 100% 立体 3D 配图、零灰框无缝透明抠图、3D 高光渐变图表与基因斜体原生 PPTX 构建。
+description: v5.0 多主题全页立体视觉与原生混合构建引擎：集成 v5_pptx_core.py、v5_visual_engine.py（真上下标）、v5_pdf_fig_extract.py（360-DPI PDF 原图提取）与 3D 资产库复用。
 ---
 
-# Phase 3：v4.0 全页立体视觉引擎与原生 PPTX 构建
+# Phase 3：v5.0 立体视觉引擎与原生 PPTX 构建
 
-## 1. 定制 3D 玻璃拟态医学插画 + 无缝透明抠图（`scripts/v4_visual_engine.py`）
-- 并发调用 `image-generator` 为全册各核心模块定制 **6–10 张**风格统一的 3D 玻璃拟态立体插画（如干细胞移植护盾、跨膜受体二聚化、骨髓微环境、激酶分子锁钥、三药协同漩涡、GVL 免疫环、超敏 MRD 光学雷达、精准罗盘、阶梯拱门）。
-- **出图铁律**：纯白棚拍背景（`#FFFFFF`）、四周留白、立体感强、明亮科研青 + 深海蓝 + 活力暖橙；严禁出现色号/像素/文字，必须声明 `ZERO text, ZERO letters, ZERO numbers, ZERO watermarks`。
-- **无缝透明抠图**：统一调用 `scripts/v4_visual_engine.py` 中的 `seamless_alpha_matting()`（四角采样亮度 + 低饱和近白平滑透明 + 24px 边缘羽化 + 自动紧致裁切），彻底根除贴图灰框接缝。
+## 1. 3D 玻璃拟态资产库复用 + 定制生成（`scripts/v5_visual_engine.py`）
+- 优先检索 `work/assets/library_3d/` 复用同主题高质量血液学 3D 玻璃拟态资产；缺失主题时并发调用 `image-generator` 补齐（每册 6–10 张，风格统一）。
+- **出图铁律**：纯白棚拍背景（暗场主题亦可用纯白底出图后经 `seamless_alpha_matting(..., dark_mode=True)` 扣出透明悬浮），四周留白，严禁任何文字/数字/色号/水印（`ZERO text, ZERO letters, ZERO numbers, ZERO watermarks`）。
+- **无缝透明抠图**：统一调用 `v5_visual_engine.seamless_alpha_matting()`，根除灰框接缝。
 
-## 2. 300-DPI 3D 高光渐变科研图表与原图高保真中文复刻
-- 调用 `draw_3d_bar()` 与 3D 发光仪表环绘制疗效对比柱图、森林图、患病率谱图、KM 曲线及原文 Fig. 1 整合诊疗路径图。
-- **防缺字框铁律**：Pillow 图表中的极小众 Unicode 上标（如 `⁻⁴`、`⁻⁵`）统一经 `sanitize_chart_text()` 转为清晰 `1x10^-4` / `5x10^-5`，杜绝 macOS 字体渲染 tofu 豆腐块。
+## 2. 360-DPI PDF 原图无损提取（`scripts/v5_pdf_fig_extract.py`）
+- 对于原文献高价值 **Kaplan-Meier 生存曲线、森林图、CONSORT 图或原始 Fig. 1**：
+  1. 运行 `python3 scripts/v5_pdf_fig_extract.py <paper.pdf> --page N --inspect --out work/pageN_grid.png` 读取 0.0–1.0 坐标网格；
+  2. 运行 `python3 scripts/v5_pdf_fig_extract.py <paper.pdf> --page N --crop x0,y0,x1,y1 --out work/assets/fig_km.png` 以 360 DPI 无损提取并自动背景增白/裁边；
+  3. 嵌入 PPT 后使用 `v5_pptx_core.py` 在原图旁叠加**原生可编辑中文矢量标注与 KPI 洞察卡**，兼顾原图绝对保真与中文一键编辑。
 
-## 3. 复用 `scripts/v4_pptx_core.py` 构建全原生可编辑 PPTX
-- 全部形状统一调用 `kill_all_shadow()` 清零默认投影（`effectRef idx="0"`）。
-- 全部文本框统一调用 `add_tb()`，原生支持 `**加粗**` 与 `*斜体*`（自动规范渲染 *NPM1*、*FLT3-ITD*、*DNMT3A* 等基因名斜体，绝不残留字面 `*`）。
-- **100% 立体覆盖**：确保全册每一页均嵌入至少 1 项无缝 3D 插画和/或 300-DPI 3D 立体数据图表；全宽 Table 1/2 页在右上角搭配悬浮 3D 主题微徽章。
-- **全页数据溯源**：每页调用 `add_notes()` 写入 `【数据溯源】`（尾页 `【总参考文献与数据溯源】`），完整记录页码、Table/Figure 编号与统计口径。
+## 3. 真排版上下标图表 + 原生混合可编辑组件
+- **Pillow 300-DPI 3D 图表**：所有含科学计数法/上标/下标的文本（如 `5×10⁻⁵`、`10^−4`、`CO_2`、`m^2`）必须调用 `v5_visual_engine.draw_rich_text()` 渲染**真上下标**（缩小字号 + 精准基线抬升/下沉），彻底杜绝缺字 tofu 框与丑陋 ASCII `10^-5`。
+- **原生 Excel 可编辑柱图**：标准组间对比柱图优先调用 `v5_pptx_core.add_native_bar_chart()`，让用户可在 PowerPoint 内直接双击修改数据。
+- **原生可编辑临床流程图**：诊疗路径/分层决策树优先调用 `v5_pptx_core.add_flow_node()` 与 `add_flow_connector()` 生成原生 DrawingML 节点与连接箭头。
 
-## 4. 沙盒安全 180-DPI 渲染移交终审
-- 使用 `FONTCONFIG_FILE=/tmp/fonts.conf HOME=/tmp/lo_profile soffice --headless --convert-to pdf` + `pdftoppm -png -r 180` 导出全部高清 PNG 至 `output_decks/previews/`，交由 Phase 4 四重终审。
+## 4. 复用 `scripts/v5_pptx_core.py` 构建全原生 PPTX
+- 调用 `get_theme(theme_name)` 一键切换 4 套医学皮肤（`luminous-white` / `ash-keynote-dark` / `nejm-editorial-ivory` / `pharma-brand-custom`）。
+- 全部文本框统一调用 `add_tb()`，原生支持 `**加粗**`、`*基因斜体*`（如 *NPM1*、*FLT3-ITD*）及 `^原生上标^`（如 `10^-5^` 自动转为 PowerPoint 原生 `baseline="30000"` 上标）。
+- 全部关键指标页善用 `add_kpi_callout()` 构建大字 KPI 卡，严控字数预算与留白呼吸感。
+- 全部形状默认清零投影（`effectRef idx="0"`），100% 页面均含非背景立体视觉/图表/原图/流程图，每页 `add_notes()` 必须写入 `【数据溯源】`。
+
+## 5. 沙盒安全 180-DPI 渲染移交终审
+- 使用 `FONTCONFIG_FILE=/tmp/fonts.conf HOME=/tmp/lo_profile soffice --headless --convert-to pdf` + `pdftoppm -png -r 180` 导出全套 PNG 至 `output_decks/previews/`，移交 Phase 4。
