@@ -1,24 +1,24 @@
 ---
 name: 03-visual-and-build
-description: v3.5 高定分型混合视觉引擎：无缝透明 3D 玻璃拟态插画、微肌理白底母版、零阴影无框排版、1:1 宽屏渐变科研图表与全原生可编辑 PPTX 构建。
+description: v4.0 全页立体视觉工程引擎：复用 scripts/v4_visual_engine.py 与 v4_pptx_core.py，实现 100% 立体 3D 配图、零灰框无缝透明抠图、3D 高光渐变图表与基因斜体原生 PPTX 构建。
 ---
 
-# Phase 3：v3.5 高定视觉引擎与全套原生 PPTX 生成
+# Phase 3：v4.0 全页立体视觉引擎与原生 PPTX 构建
 
-## 1. 立体明亮 3D 玻璃拟态插画 + 无缝透明抠图（Nano Banana）
-- 为封面、痛点隐喻、作用机制、分层漏斗、终点金字塔、中性粒细胞管理、心血管保护、免疫突触等核心概念页，并发调用 `image-generator` 定制 **6–9 张**风格统一的 3D 玻璃拟态插画。
-- **出图红线**：纯白棚拍背景、立体感强、颜色鲜艳明亮（科研青 + 深海蓝 + 活力暖橙）；提示词严禁出现色号/像素/中文正文，必须要求 `ZERO text, ZERO letters, ZERO numbers, ZERO watermarks`。
-- **无缝透明抠图铁律**：每张 3D 插画必须经过 `seamless_alpha_matting()`（采样四角背景亮度 + 低饱和近白平滑透明化 + 28px 外缘羽化），彻底消除贴图灰框接缝，实现无缝悬浮效果。
+## 1. 定制 3D 玻璃拟态医学插画 + 无缝透明抠图（`scripts/v4_visual_engine.py`）
+- 并发调用 `image-generator` 为全册各核心模块定制 **6–10 张**风格统一的 3D 玻璃拟态立体插画（如干细胞移植护盾、跨膜受体二聚化、骨髓微环境、激酶分子锁钥、三药协同漩涡、GVL 免疫环、超敏 MRD 光学雷达、精准罗盘、阶梯拱门）。
+- **出图铁律**：纯白棚拍背景（`#FFFFFF`）、四周留白、立体感强、明亮科研青 + 深海蓝 + 活力暖橙；严禁出现色号/像素/文字，必须声明 `ZERO text, ZERO letters, ZERO numbers, ZERO watermarks`。
+- **无缝透明抠图**：统一调用 `scripts/v4_visual_engine.py` 中的 `seamless_alpha_matting()`（四角采样亮度 + 低饱和近白平滑透明 + 24px 边缘羽化 + 自动紧致裁切），彻底根除贴图灰框接缝。
 
-## 2. 微肌理母版与零厚重阴影排版规范
-- **统一母版底图**：纯白底叠加四角极淡（~3% 透明度）空气感渐变与极淡 DNA/医学微纹，通透高级。
-- **明亮双色语义体系**：主标题深海蓝（`#0D2D52`），试验组明亮科研青（`#00A8BE`），对照组活力暖橙（`#F47E3E`）；减少大面积沉重深色实底块。
-- **彻底清零默认阴影**：所有原生形状必须将 XML `p:style/a:effectRef` 设为 `idx="0"` 并置空 `a:effectLst`，消除 LibreOffice/PowerPoint 笨重灰投影；改用极细浅灰描边（`#E0EAF3`）或开放式无框排版 + 底部轻盈“临床洞察”胶囊条。
+## 2. 300-DPI 3D 高光渐变科研图表与原图高保真中文复刻
+- 调用 `draw_3d_bar()` 与 3D 发光仪表环绘制疗效对比柱图、森林图、患病率谱图、KM 曲线及原文 Fig. 1 整合诊疗路径图。
+- **防缺字框铁律**：Pillow 图表中的极小众 Unicode 上标（如 `⁻⁴`、`⁻⁵`）统一经 `sanitize_chart_text()` 转为清晰 `1x10^-4` / `5x10^-5`，杜绝 macOS 字体渲染 tofu 豆腐块。
 
-## 3. 1:1 宽屏渐变图表与数据可溯源
-- **保留并美化文献原图**：KM 曲线（含真实风险人数表）、双页亚组森林图、2.5D 渐变衔接色带缓解深度柱图、3/4 级 AE 图谱、28 天给药日历、基线环形图、RDI 仪表盘等全部按页面槽位 1:1 原生宽屏比例（≥2400px）绘制，带平滑渐变与柔和环境光阴影。
-- **汉字锐利度保障**：原生文本统一绑定 `Heiti SC`（`a:latin`/`a:ea`/`a:cs`），图表文字用高分辨率系统高清黑体直接渲染。
-- **逐页数据溯源**：每页 Speaker Notes 必须完整写入原文页码、Table/Figure 编号、分析人群样本量（分子/分母）及四舍五入/未报道口径说明。
+## 3. 复用 `scripts/v4_pptx_core.py` 构建全原生可编辑 PPTX
+- 全部形状统一调用 `kill_all_shadow()` 清零默认投影（`effectRef idx="0"`）。
+- 全部文本框统一调用 `add_tb()`，原生支持 `**加粗**` 与 `*斜体*`（自动规范渲染 *NPM1*、*FLT3-ITD*、*DNMT3A* 等基因名斜体，绝不残留字面 `*`）。
+- **100% 立体覆盖**：确保全册每一页均嵌入至少 1 项无缝 3D 插画和/或 300-DPI 3D 立体数据图表；全宽 Table 1/2 页在右上角搭配悬浮 3D 主题微徽章。
+- **全页数据溯源**：每页调用 `add_notes()` 写入 `【数据溯源】`（尾页 `【总参考文献与数据溯源】`），完整记录页码、Table/Figure 编号与统计口径。
 
-## 4. 180-DPI 高清渲染移交终审
-- 通过 LibreOffice + `pdftoppm -png -r 180` 导出全部页面高清 PNG 至 `output_decks/previews/`，交由 Phase 4 三重终审。
+## 4. 沙盒安全 180-DPI 渲染移交终审
+- 使用 `FONTCONFIG_FILE=/tmp/fonts.conf HOME=/tmp/lo_profile soffice --headless --convert-to pdf` + `pdftoppm -png -r 180` 导出全部高清 PNG 至 `output_decks/previews/`，交由 Phase 4 四重终审。
