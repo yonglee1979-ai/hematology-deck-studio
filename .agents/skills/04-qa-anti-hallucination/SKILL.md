@@ -1,30 +1,24 @@
 ---
 name: 04-qa-anti-hallucination
-description: v5.0 四重闭环终审：混合 XML + 180-DPI 像素级质检器（v5_pixel_qa.py）+ 独立 Fresh-Eyes 零幻觉医学审计 + 逐页目视复核 + PPTEval 三维量化评分。
+description: v6.0 五重闭环终审：确定性数值防幻觉核查（v6_evidence_verifier.py）+ 混合 XML/180-DPI 像素质检（v5_pixel_qa.py）+ 独立 Fresh-Eyes 审计 + 逐页目视复核 + PPTEval 三维评分。
 ---
 
-# Phase 4：v5.0 混合 XML + 像素级终审门禁
+# Phase 4：v6.0 数值防幻觉 + 混合 XML/像素级终审门禁
 
-## 1. 混合 XML + 180-DPI 像素级自动化质检（必跑）
-渲染 180-DPI PNG 后立即运行：
+## 1. 确定性数值防幻觉交叉核查（v6.0 新增必跑）
+```bash
+python3 scripts/v6_evidence_verifier.py output_decks/<YourDeck>.pptx --evidence work/<课题>_evidence.json --strict
+```
+自动扫描幻灯片内所有 `%`、`HR/OR`、`P 值`、`n=` 与科学计数法并与 `evidence.json`/`evidence.md` 比对，任何未命中源证据的数字立即标红为 `[UNGROUNDED_NUM]`，要求 **100% 溯源覆盖（PASS）**。
+
+## 2. 混合 XML + 180-DPI 像素级自动化质检（必跑）
 ```bash
 python3 scripts/v5_pixel_qa.py output_decks/<YourDeck>.pptx output_decks/previews/ --json-out work/<课题>_qa_metrics.json
 ```
-强制要求 **VERDICT: PASS（P0 = 0）**，并核查全部 P1 警告：
-- **XML 几何与字形层**：越界（`>13.333"×7.5"`）、默认阴影（`effectRef != 0`）、残留未解析 Markdown（`**`/`*gene*`）、缺失 `【数据溯源】` 备注、纯文字无图页、单页超字数上限（`>650` 字）。
-- **180-DPI 像素层**：白页/渲染崩溃检测（`≥98.5%` 纯背景）、视觉留白率统计（单页 `<22%` 触发拥挤告警，全册建议均值 `≥35%`）、右侧 4px 边缘文字裁切风险检测。
-- **自动化 PPTEval 三维初评**：自动输出 `Content / Design / Coherence / Overall`（5.0 分制）。
+强制要求 **VERDICT: PASS（P0 = 0）**，核查 XML 几何/阴影/残留 Markdown/溯源备注/视觉覆盖，以及 180-DPI 像素留白率（建议均值 ≥35%）、白页检测与边缘裁切风险，并输出自动化 **PPTEval 三维评分**。
 
-## 2. 独立 Fresh-Eyes 医学数据与零幻觉审计（必启只读子代理）
-对照 `work/<课题>_evidence.md` / `evidence.json` 逐页核查：
-- 样本量、中位值、HR、95% CI、P 值、分子/分母与试验亚组全篇 100% 守恒；
-- 原文未报道或漏印项如实披露，绝不编造；利益冲突与资助声明完整准确。
+## 3. 独立 Fresh-Eyes 医学数据与逻辑审计（必启只读子代理）
+对照 `work/<课题>_evidence.md` / `evidence.json` 复核统计口径、分子分母语境、原文局限性及利益冲突披露，确保语义级零幻觉。
 
-## 3. 180-DPI 逐页目视复核
-按批读取全部 `output_decks/previews/slide-*.png`：
-- 核查汉字笔画清晰锐利、真上下标渲染优雅（零 tofu 豆腐块）、无英文单词异常拆行；
-- 核查 3D 插画无缝悬浮无灰框、360-DPI 提取的 PDF 原图清晰锐利、原生流程图连接精准无重叠；
-- 发现任何 P0/P1 缺陷立即定点修复、重建、重渲并重跑 `v5_pixel_qa.py` 直至 PASS。
-
-## 4. 终审报告持久化（写入 `work/<课题>_qa_report.md`）
-整合 `v5_pixel_qa.py` 指标、Fresh-Eyes 审计结论与人工目视复核意见，输出完整 **PPTEval 三维评分**（Content / Design / Coherence），终审通过后交付 `.pptx`（并按需推进 Phase 5 汇报伴随包）。
+## 4. 180-DPI 逐页目视复核与终审报告持久化
+按批读取全部 `output_decks/previews/slide-*.png` 检查字形锐度、真上下标、森林图/KM 曲线清晰度与 3D 零灰框效果；汇总全部指标写入 `work/<课题>_qa_report.md` 后放行交付并进入 Phase 5。

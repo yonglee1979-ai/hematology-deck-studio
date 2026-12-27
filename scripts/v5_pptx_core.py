@@ -155,20 +155,34 @@ def add_tb(slide, l, t, w, h, text, size=12.0, bold=False, color=None,
         for part in parts:
             if not part:
                 continue
-            r = p.add_run()
             if part.startswith("**") and part.endswith("**"):
-                r.text = part[2:-2]
-                apply_cjk_font(r, FONT_CN, size, True, col, False)
-            elif part.startswith("*") and part.endswith("*") and len(part) > 2:
-                r.text = part[1:-1]
-                apply_cjk_font(r, FONT_CN, size, bold, col, True)
-            elif part.startswith("^") and part.endswith("^") and len(part) > 2:
-                r.text = part[1:-1]
-                apply_cjk_font(r, FONT_CN, max(7.0, size * 0.72), bold, col, False)
-                r._r.get_or_add_rPr().set("baseline", "30000")
+                inner = part[2:-2]
+                for sub in re.split(r"(\*[^*]+?\*|\^[^^]+?\^)", inner):
+                    if not sub:
+                        continue
+                    r = p.add_run()
+                    if sub.startswith("*") and sub.endswith("*") and len(sub) > 2:
+                        r.text = sub[1:-1]
+                        apply_cjk_font(r, FONT_CN, size, True, col, True)
+                    elif sub.startswith("^") and sub.endswith("^") and len(sub) > 2:
+                        r.text = sub[1:-1]
+                        apply_cjk_font(r, FONT_CN, max(7.0, size * 0.72), True, col, False)
+                        r._r.get_or_add_rPr().set("baseline", "30000")
+                    else:
+                        r.text = sub
+                        apply_cjk_font(r, FONT_CN, size, True, col, False)
             else:
-                r.text = part
-                apply_cjk_font(r, FONT_CN, size, bold, col, False)
+                r = p.add_run()
+                if part.startswith("*") and part.endswith("*") and len(part) > 2:
+                    r.text = part[1:-1]
+                    apply_cjk_font(r, FONT_CN, size, bold, col, True)
+                elif part.startswith("^") and part.endswith("^") and len(part) > 2:
+                    r.text = part[1:-1]
+                    apply_cjk_font(r, FONT_CN, max(7.0, size * 0.72), bold, col, False)
+                    r._r.get_or_add_rPr().set("baseline", "30000")
+                else:
+                    r.text = part
+                    apply_cjk_font(r, FONT_CN, size, bold, col, False)
     return tb
 
 

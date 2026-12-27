@@ -1,31 +1,26 @@
-# 血液肿瘤医学文献 → 科研级高定立体图文 PPT 工作台 v5.0（AGENTS.md）
+# 血液肿瘤医学文献 → 科研级高定立体图文 PPT 工作台 v6.0（AGENTS.md）
 
-> 严格精炼。面向血液肿瘤与临床医学文献的高保真 **原生可编辑 PPTX + 汇报伴随包** 生产工作台。各阶段规范位于 `.agents/skills/01..05`，可复用工程内核与混合质检器位于 `scripts/`。
+> 严格精炼。面向血液肿瘤与临床医学文献的 **Evidence-as-Code 声明式原生可编辑 PPTX + 汇报伴随包** 工程工作台。五阶段技能规范位于 `.agents/skills/01..05`，全套可复用 Python 引擎与质检工具位于 `scripts/`。
 
-## 1. 目录结构
-- `inbox_pdfs/`：原始医学文献 PDF（支持单篇精读或多篇指南/III 期临床横向综合）
-- `scripts/`：v5.0 可复用工程内核（保留 v4 脚本向后兼容）
-  - `v5_pptx_core.py`：4 套医学皮肤（`luminous-white` / `ash-keynote-dark` / `nejm-editorial-ivory` / `pharma-brand-custom`）、零阴影卡片/表格、`add_kpi_callout()` 大字 KPI 卡、`add_flow_node()`/`add_flow_connector()` 原生可编辑流程图、`add_native_bar_chart()` 原生 Excel 柱图、`add_tb()` 原生支持 `**加粗**`、`*基因斜体*` 与 `^原生上标^`
-  - `v5_visual_engine.py`：真排版上下标引擎 `draw_rich_text()`（彻底根除 `⁻⁴`/`⁻⁵` 缺字豆腐块与 `10^-5` 丑陋 ASCII）、4 套主题配色同步、深浅背景自适应无缝透明抠图 `seamless_alpha_matting()`、3D 高光渐变柱图 `draw_3d_bar()`
-  - `v5_pdf_fig_extract.py`：360-DPI PDF 原图无损提取器（`--inspect` 坐标网格定位 + `--crop` 无损裁剪 + 自动背景增白/透明与留白裁切），专用于原汁原味保留 NEJM/Lancet/Blood KM 曲线与森林图
-  - `v5_pixel_qa.py`：混合 XML 几何/字形/溯源 + 180-DPI 像素级（留白率/边缘裁切/白页检测）+ 自动化 **PPTEval 三维评分** 质检器
-- `work/`：中间产物
-  - `work/<课题>_evidence.md` 与结构化 `work/<课题>_evidence.json`（单一数据源 Single Source of Truth）
-  - `work/<课题>_outline.md` / `outline.json`、可复用 3D 资产库 `work/assets/library_3d/`、质检报告 `work/<课题>_qa_report.md`
-  - Phase 5 汇报伴随包：`work/<课题>_speaker_script.md`（8/15/30 分钟定时逐字稿）与 `work/<课题>_defense_qa.md`（评审/KOL 尖锐问答预案）
+## 1. 目录结构与 v6.0 核心工具链
+- `inbox_pdfs/`：原始医学文献 PDF（支持单篇精读或多篇指南/III 期临床 `/swarm` 横向综合）
+- `scripts/`：v6.0 全链路工程引擎（完整兼容 v5/v4 内核）
+  - **声明式编译器**：`v6_deck_compiler.py` — 读取 `deck_spec.json` + `evidence.json`，自动完成 `{{E01.value}}` 证据变量插值、自动拼装每页 `【数据溯源】` 备注，一键编译 7 大科学版式与 4 套医学皮肤
+  - **血液学统计图工厂**：`v6_med_charts.py` — 一键生成 300-DPI 主题同步 **亚组森林图**（`draw_forest_plot`）、**带风险表 KM 生存曲线**（`draw_km_curve`）、**血液学堆叠缓解率图**（`draw_response_stacked`）与 **多臂 3D 高光柱图**（`draw_grouped_3d_bars`）
+  - **数值防幻觉核查器**：`v6_evidence_verifier.py` — 程序化提取幻灯内全部 `%` / `HR` / `P值` / `n=` / 科学计数法并与 `evidence.json`/`evidence.md` 交叉比对，自动拦截 `[UNGROUNDED_NUM]`
+  - **3D 资产库管理器**：`v6_asset_library.py` — 索引并复用 `work/assets/library_3d/` 玻璃拟态立体医学插画（`register` / `search` / `list`）
+  - **定时演讲伴随包生成器**：`v6_speaker_kit_gen.py` — 自动按页面复杂度分配 8/15/30 分钟 `MM:SS–MM:SS` 演讲稿与带证据速查表的 KOL 答辩预案
+  - **底层视觉与质检内核**：`v5_pptx_core.py`（4 主题+原生流程/柱图/真上标）、`v5_visual_engine.py`（Pillow 真上下标 `draw_rich_text` + 无缝透明抠图）、`v5_pdf_fig_extract.py`（360-DPI PDF 原图无损提取）、`v5_pixel_qa.py`（混合 XML + 180-DPI 像素留白/裁切 + PPTEval 三维评分）
+- `work/`：单一数据源 `evidence.json`/`evidence.md`、声明式规格 `deck_spec.json`、3D 资产库 `assets/library_3d/`、质检报告 `qa_report.md`、演讲稿 `speaker_script.md` 与答辩预案 `defense_qa.md`
 - `output_decks/`：最终原生可编辑 `.pptx` 与 180-DPI 逐页渲染图 `previews/`
 
-## 2. 五大硬验收门禁（v5.0 Verification Gates）
-1. **单一数据源与 Story Spine 门禁**：Phase 1 输出 `evidence.md` + `evidence.json`（多篇文献用 `/swarm` 并行抽取）；Phase 2 基于 Story Spine 规划全册大纲与字数预算（封面 ≤80 字、数据页 ≤180 字、概念页 ≤240 字，善用 `add_kpi_callout()` 留白），确认后生成 3 页样片。
-2. **数据真实性与全溯源门禁**：零编造数据、零样本量漂移、零口径缺失；原文未报道明确标注；每页 Speaker Notes 必须含 `【数据溯源】`（尾页含 `【总参考文献与数据溯源】`）。
-3. **100% 立体视觉 + 原生可编辑混合门禁**：全册 100% 页面配备立体 3D 图像、300-DPI 3D 图表、360-DPI 无损 PDF 原图（配中文原生矢量标注）或原生可编辑 DrawingML 流程图/Excel 图表；严禁灰框接缝与默认阴影（`effectRef idx="0"`）。
-4. **混合 XML + 180-DPI 像素级终审门禁**：必须通过 `python3 scripts/v5_pixel_qa.py <deck.pptx> <previews_dir>`（**P0 = 0**，像素留白率建议 ≥35%），叠加独立 Fresh-Eyes 零幻觉医学审计与逐页 180-DPI 目视复核，输出 PPTEval 三维评分。
-5. **汇报伴随包交付门禁（按需启用 Phase 5）**：面向答辩、ASH/EHA/CSCO 学术演讲或药企医学科会，同步交付分时演讲稿与 KOL 问答防守矩阵。
+## 2. 五大硬验收门禁（v6.0 Verification Gates）
+1. **Evidence-as-Code 与 Story Spine 门禁**：Phase 1 输出结构化 `evidence.json` + `evidence.md`；Phase 2 确定 4 选 1 医学皮肤、7 大科学版式原语与逐页字数预算（封面 ≤80 字、数据页 ≤180 字、概念页 ≤240 字，善用 `big-number-kpi` 保障 ≥35% 像素留白）。
+2. **数据零幻觉双重门禁**：先通过 `v6_deck_compiler.py` 的 `{{evidence_id.field}}` 声明式绑定避免手工抄数漂移，再通过 `python3 scripts/v6_evidence_verifier.py <deck.pptx> --evidence <evidence.json>` 实现 **100% 临床数值溯源覆盖** + 独立 Fresh-Eyes 审计；每页 Speaker Notes 必含 `【数据溯源】`。
+3. **100% 立体视觉 + 原生可编辑混合门禁**：全册 100% 页面均配备复用/定制无缝 3D 玻璃拟态插画、`v6_med_charts.py` 血液学专业图、360-DPI 无损 PDF 原图或原生 DrawingML 流程图/Excel 图表；严禁灰框接缝与默认阴影（`effectRef idx="0"`）。
+4. **混合 XML + 180-DPI 像素级终审门禁**：必须通过 `python3 scripts/v5_pixel_qa.py <deck.pptx> <previews_dir>`（**P0 = 0**，像素留白率建议 ≥35%），叠加逐页 180-DPI 目视复核与 PPTEval 三维评分。
+5. **汇报伴随包一键交付门禁（Phase 5）**：运行 `v6_speaker_kit_gen.py` 自动产出定时逐字稿与 KOL 问答防守预案，并按场景精修。
 
-## 3. v5.0 七大科学版式原语与四大医学主题
-- **四大主题皮肤**：`luminous-white`（默认科研纯白，适合线上/线下学术报告）、`ash-keynote-dark`（深海海军蓝，适合大会主旨暗场投影）、`nejm-editorial-ivory`（暖象牙白期刊风，适合综述/指南精读）、`pharma-brand-custom`（品牌自定义色槽）。
-- **七大版式原语**：`hero-3d-kpi`（封面 3D 雕塑+KPI）、`big-number-kpi`（大字 KPI 卡+呼吸留白）、`3d-split-stack`（42% 3D 玻璃拟态+轻盈卡片）、`chart-plus-3d`（3D/原生图表+3D 插画+洞察）、`pdf-fig-callout`（360-DPI PDF 原图+原生中文标注）、`full-table-badge`（全宽原生表格+3D 微徽章）、`native-flow-schema`（原生可编辑 DrawingML 临床诊疗流程图）。
-
-## 4. 绝不可逾越的红线
+## 3. 绝不可逾越的红线
 1. **严禁编造数据**：原文未报道一律明确标注“原文未报道”，绝不臆测补全或画假预测曲线。
-2. **全原生可编辑**：文本、表格、流程图、标注气泡均由 `scripts/v5_pptx_core.py` 原生 `Heiti SC` 生成，严禁 AI 生图模型渲染中文正文，零水印。
+2. **全原生可编辑**：文本、表格、流程图、标注气泡均由 `v5_pptx_core.py` / `v6_deck_compiler.py` 原生 `Heiti SC` 生成，严禁 AI 生图模型渲染中文正文，零水印。
