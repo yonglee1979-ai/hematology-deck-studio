@@ -219,10 +219,12 @@ def add_kpi_callout(slide, l, t, w, h, big_val, label, sub="", accent=None, them
     th = theme or THEMES["luminous-white"]
     ac = accent or th["accent_dark"]
     add_clean_card(slide, l, t, w, h, fill=th["card_surface"], border=th["hairline"], radius=0.10, accent_top=ac, theme=th)
-    add_tb(slide, l + 0.16, t + 0.14, w - 0.32, 0.56, big_val, size=28.0, bold=True, color=ac, align=PP_ALIGN.CENTER, ls=1.05, theme=th)
-    add_tb(slide, l + 0.16, t + 0.72, w - 0.32, 0.30, label, size=10.6, bold=True, color=th["primary"], align=PP_ALIGN.CENTER, theme=th)
+    val_sz = 24.0 if len(str(big_val)) > 8 else 27.0
+    lbl_sz = 9.4 if len(str(label)) > 11 else 10.4
+    add_tb(slide, l + 0.14, t + 0.14, w - 0.28, 0.54, big_val, size=val_sz, bold=True, color=ac, align=PP_ALIGN.CENTER, ls=1.05, theme=th)
+    add_tb(slide, l + 0.12, t + 0.74, w - 0.24, 0.34, label, size=lbl_sz, bold=True, color=th["primary"], align=PP_ALIGN.CENTER, ls=1.10, theme=th)
     if sub:
-        add_tb(slide, l + 0.14, t + 1.02, w - 0.28, h - 1.10, sub, size=8.8, color=th["muted"], align=PP_ALIGN.CENTER, ls=1.18, theme=th)
+        add_tb(slide, l + 0.12, t + 1.14, w - 0.24, h - 1.22, sub, size=8.6, color=th["muted"], align=PP_ALIGN.CENTER, ls=1.18, theme=th)
 
 
 def add_flow_node(slide, l, t, w, h, title, sub="", fill=None, border=None, title_color=None, pill=False, theme=None):

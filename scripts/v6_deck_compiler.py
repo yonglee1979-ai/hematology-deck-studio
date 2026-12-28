@@ -97,10 +97,11 @@ def _add_chrome(slide, slide_num: int, total_slides: int, section: str, title: s
         pill = pc.add_clean_card(slide, 0.55, 0.24, 2.35, 0.32, fill=th["accent_soft"], border=None, radius=0.45, theme=th)
         pc.add_tb(slide, 0.62, 0.28, 2.20, 0.24, section, size=9.5, bold=True, color=th["accent_dark"], align=PP_ALIGN.CENTER, theme=th)
 
-    # Action title
+    # Action title (auto-scale font size for longer titles to prevent 2-line collision with subtitle)
     title_x = 3.05 if section else 0.55
     title_w = 9.75 if section else 12.20
-    pc.add_tb(slide, title_x, 0.20, title_w, 0.52, title, size=20.0, bold=True, color=th["primary"], ls=1.08, theme=th)
+    t_size = 16.5 if len(title) > 30 else (18.0 if len(title) > 24 else 20.0)
+    pc.add_tb(slide, title_x, 0.22, title_w, 0.48, title, size=t_size, bold=True, color=th["primary"], ls=1.08, theme=th)
     if subtitle:
         pc.add_tb(slide, 0.55, 0.76, 12.20, 0.30, subtitle, size=11.0, color=th["muted"], theme=th)
 
@@ -213,9 +214,12 @@ def compile_deck(spec_path: str, out_path: str, evidence_path: str | None = None
     with open(spec_path, "r", encoding="utf-8") as f:
         raw_spec = json.load(f)
 
-    ev_path = evidence_path or raw_spec.get("evidence_file")
-    if ev_path and not os.path.isabs(ev_path):
-        ev_path = os.path.join(os.path.dirname(os.path.abspath(spec_path)), ev_path)
+    if evidence_path:
+        ev_path = evidence_path
+    else:
+        ev_path = raw_spec.get("evidence_file")
+        if ev_path and not os.path.isabs(ev_path):
+            ev_path = os.path.join(os.path.dirname(os.path.abspath(spec_path)), ev_path)
     ev_map = load_evidence_map(ev_path)
     spec = resolve_obj(raw_spec, ev_map)
 
@@ -392,9 +396,17 @@ def compile_deck(spec_path: str, out_path: str, evidence_path: str | None = None
                         cell.fill.fore_color.rgb = th["card_surface"] if ri % 2 == 0 else th["card_bg"]
                         p = cell.text_frame.paragraphs[0]
                         p.alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
-                        r = p.add_run()
-                        r.text = str(val)
-                        pc.apply_cjk_font(r, pc.FONT_CN, 10.2, ci == 0, th["text"])
+                        for part in re.split(r"(\^[^^]+?\^)", str(val)):
+                            if not part:
+                                continue
+                            r = p.add_run()
+                            if part.startswith("^") and part.endswith("^") and len(part) > 2:
+                                r.text = part[1:-1]
+                                pc.apply_cjk_font(r, pc.FONT_CN, 7.5, ci == 0, th["text"])
+                                r._r.get_or_add_rPr().set("baseline", "30000")
+                            else:
+                                r.text = part
+                                pc.apply_cjk_font(r, pc.FONT_CN, 10.2, ci == 0, th["text"])
 
         else:
             # Default: 3d-split-stack

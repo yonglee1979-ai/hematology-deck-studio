@@ -439,9 +439,13 @@ def draw_grouped_3d_bars(
         total_bw = n_ser * bar_w + (n_ser - 1) * gap
         start_x = gcx - total_bw // 2
         for si, ser in enumerate(series):
-            val = float(ser["values"][ci])
+            raw_v = ser["values"][ci]
             bx0 = start_x + si * (bar_w + gap)
             bx1 = bx0 + bar_w
+            if raw_v is None or float(raw_v) <= 0:
+                ve.draw_rich_text(draw, ((bx0 + bx1) // 2, py1 - 30), "N/R", size=18, bold=False, fill=th["muted"], anchor_center=True)
+                continue
+            val = float(raw_v)
             by0 = int(py1 - (val / y_max) * (py1 - py0))
             pal = ser.get("palette", "teal" if si == 0 else "orange")
             c_top = th["teal_light"] if pal == "teal" else th["orange_light"]
